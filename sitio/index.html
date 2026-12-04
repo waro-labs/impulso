@@ -154,26 +154,28 @@ body{margin:0;min-width:320px;min-height:100vh;color:#fff;font-family:var(--text
 .digits{pointer-events:none}
 .digits span{display:block}
 
-/* QR modal desktop + bottom-sheet mobile + clear X */
+/* QR modal desktop + bottom-sheet mobile + clear X + anims */
 .drop-wrap{position:relative}
 .clear-track{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 18px/1 var(--text);box-shadow:2px 2px 0 var(--ink);cursor:pointer;display:grid;place-items:center}
 .clear-track[hidden]{display:none}
 .qr-nequi button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.qr-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center}
-.qr-modal[hidden]{display:none}
-.qr-backdrop{position:absolute;inset:0;background:rgba(11,11,46,.62);backdrop-filter:blur(6px)}
-.qr-sheet{position:relative;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);padding:22px 22px 18px;max-width:min(420px,90vw);width:90vw;text-align:center;max-height:90vh;overflow:auto}
+.qr-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity 200ms ease, visibility 200ms ease}
+.qr-modal.open{opacity:1;visibility:visible}
+.qr-backdrop{position:absolute;inset:0;background:rgba(11,11,46,.62);backdrop-filter:blur(6px);opacity:0;transition:opacity 200ms ease}
+.qr-modal.open .qr-backdrop{opacity:1}
+.qr-sheet{position:relative;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);padding:22px 22px 18px;max-width:min(420px,90vw);width:90vw;text-align:center;max-height:90vh;overflow:auto;transform:scale(.96) translateY(8px);opacity:0;transition:transform 220ms cubic-bezier(.32,.72,0,1), opacity 200ms ease}
+.qr-modal.open .qr-sheet{transform:scale(1) translateY(0);opacity:1}
 .qr-sheet img{width:100%;max-width:360px;height:auto;border-radius:14px;display:block;margin:0 auto;background:#fff}
 .qr-sheet h2{margin:4px 0 10px;font:700 22px/1 var(--text);color:var(--ink)}
-.qr-close{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:#fff;font:700 20px/1 var(--text);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.qr-close{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 22px/1 var(--text);cursor:pointer;box-shadow:2px 2px 0 var(--ink);display:grid;place-items:center;line-height:1}
 .qr-handle{display:none;width:36px;height:4px;border-radius:999px;background:#DDE;margin:0 auto 12px}
 @media (max-width:767px){
   .qr-modal{align-items:end}
-  .qr-sheet{width:100%;max-width:none;border-radius:22px 22px 0 0;max-height:72vh;transform:translateY(0);transition:transform 280ms cubic-bezier(.32,.72,0,1)}
-  .qr-modal[hidden] .qr-sheet{transform:translateY(100%)}
+  .qr-sheet{width:100%;max-width:none;border-radius:22px 22px 0 0;max-height:72vh;transform:translateY(100%);opacity:1}
+  .qr-modal.open .qr-sheet{transform:translateY(0);opacity:1}
   .qr-handle{display:block}
 }
-@media (prefers-reduced-motion:reduce){.qr-sheet{transition:none}}
+@media (prefers-reduced-motion:reduce){.qr-modal,.qr-backdrop,.qr-sheet{transition:none}}
 
 </style>
 </head>
@@ -788,10 +790,10 @@ body{margin:0;min-width:320px;min-height:100vh;color:#fff;font-family:var(--text
   var _origSetFname=setFname; setFname=function(k,n){_origSetFname(k,n); updateClear();};
   (function(){
     var modal=$("qrModal"), btn=$("donate"), closeBtn=$("qrClose"), backdrop=$("qrBackdrop");
-    var qrBtn=$("qrBtn"); if(qrBtn) qrBtn.addEventListener("click", function(){ if(modal) { modal.hidden=false; modal.setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; try{closeBtn.focus()}catch(e){} } });
+    var qrBtn=$("qrBtn"); if(qrBtn) qrBtn.addEventListener("click", function(){ if(modal) { modal.hidden=false; requestAnimationFrame(function(){ modal.classList.add("open"); }); modal.setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; try{closeBtn.focus()}catch(e){} } });
     if(!modal || !btn) return;
-    function openQr(e){ if(e) e.preventDefault(); modal.hidden=false; modal.setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; try{closeBtn.focus()}catch(e){} }
-    function closeQr(){ modal.hidden=true; modal.setAttribute("aria-hidden","true"); document.body.style.overflow=""; try{btn.focus()}catch(e){} }
+    function openQr(e){ if(e) e.preventDefault(); modal.hidden=false; requestAnimationFrame(function(){ modal.classList.add("open"); }); modal.setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; try{closeBtn.focus()}catch(e){} }
+    function closeQr(){ modal.classList.remove("open"); modal.setAttribute("aria-hidden","true"); document.body.style.overflow=""; try{btn.focus()}catch(e){} setTimeout(function(){ if(!modal.classList.contains("open")) modal.hidden=true; }, 220); }
     btn.addEventListener("click", openQr);
     if(closeBtn) closeBtn.addEventListener("click", closeQr);
     if(backdrop) backdrop.addEventListener("click", closeQr);
