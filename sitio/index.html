@@ -756,7 +756,8 @@ body{margin:0;min-width:320px;min-height:100vh;color:#fff;font-family:var(--text
     }catch(e){return null}
   }
   var howSeen = false; try{howSeen = localStorage.getItem("impulso-how") === "1"}catch(e){}
-  howShow(!howSeen);
+  // hotfix: siempre mostrar How it works si no hay pista seleccionada
+  if(!curFile) howShow(true); else howShow(!howSeen);
   $("howX").addEventListener("click", function(){howShow(false)});
   $("helpBtn").addEventListener("click", function(){var on = $("how").hidden; howShow(on); if (on) $("how").scrollIntoView({block: "nearest", behavior: "smooth"})});
   $("demoBtn").addEventListener("click", function(){var f = demoWav(); if (f) load(f)});
