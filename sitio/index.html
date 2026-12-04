@@ -153,6 +153,28 @@ body{margin:0;min-width:320px;min-height:100vh;color:#fff;font-family:var(--text
 
 .digits{pointer-events:none}
 .digits span{display:block}
+
+/* QR modal desktop + bottom-sheet mobile + clear X */
+.drop-wrap{position:relative}
+.clear-track{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 18px/1 var(--text);box-shadow:2px 2px 0 var(--ink);cursor:pointer;display:grid;place-items:center}
+.clear-track[hidden]{display:none}
+.qr-nequi button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.qr-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center}
+.qr-modal[hidden]{display:none}
+.qr-backdrop{position:absolute;inset:0;background:rgba(11,11,46,.62);backdrop-filter:blur(6px)}
+.qr-sheet{position:relative;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);padding:22px 22px 18px;max-width:min(420px,90vw);width:90vw;text-align:center;max-height:90vh;overflow:auto}
+.qr-sheet img{width:100%;max-width:360px;height:auto;border-radius:14px;display:block;margin:0 auto;background:#fff}
+.qr-sheet h2{margin:4px 0 10px;font:700 22px/1 var(--text);color:var(--ink)}
+.qr-close{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:#fff;font:700 20px/1 var(--text);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.qr-handle{display:none;width:36px;height:4px;border-radius:999px;background:#DDE;margin:0 auto 12px}
+@media (max-width:767px){
+  .qr-modal{align-items:end}
+  .qr-sheet{width:100%;max-width:none;border-radius:22px 22px 0 0;max-height:72vh;transform:translateY(0);transition:transform 280ms cubic-bezier(.32,.72,0,1)}
+  .qr-modal[hidden] .qr-sheet{transform:translateY(100%)}
+  .qr-handle{display:block}
+}
+@media (prefers-reduced-motion:reduce){.qr-sheet{transition:none}}
+
 </style>
 </head>
 <body>
@@ -168,7 +190,7 @@ body{margin:0;min-width:320px;min-height:100vh;color:#fff;font-family:var(--text
     <div class="top-r"><button type="button" class="help" id="helpBtn" aria-expanded="false" aria-controls="how" data-i18n-aria="helpLbl" aria-label="Ayuda: cómo funciona">?</button><div class="lang" role="group" aria-label="Language"><button type="button" class="lg" id="langEs">ES</button><button type="button" class="lg" id="langEn">EN</button></div><span class="free" data-i18n="free">App gratis</span></div>
   </header>
 
-  <label class="drop" id="drop" for="file" tabindex="0" title="Cargar un beat" data-i18n-title="dropTitle"><span id="fname">Cargar beat… (o arrástralo aquí)</span></label>
+  <div class="drop-wrap"><label class="drop" id="drop" for="file" tabindex="0" title="Cargar un beat" data-i18n-title="dropTitle"><span id="fname">Cargar beat… (o arrástralo aquí)</span></label><button id="clearTrack" class="clear-track" type="button" aria-label="Quitar pista" data-i18n-aria="clearTrack" hidden>×</button></div>
   <input type="file" id="file" class="vh" accept="audio/*,.mp3,.wav,.m4a,.aac,.aif,.aiff,.flac,.ogg,.mp4">
 
   <section class="how" id="how" aria-labelledby="howT">
@@ -218,9 +240,22 @@ body{margin:0;min-width:320px;min-height:100vh;color:#fff;font-family:var(--text
     <div class="cta"><a class="donar" id="donate"><span data-i18n="donate">DONAR</span> <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4 12h15M13 6l6 6-6 6"/></svg></a><em id="donateNote"></em></div>
   </section>
   <div class="qr-nequi" style="margin:22px auto 0;max-width:220px;text-align:center">
-    <img src="qr-nequi.webp" srcset="qr-nequi.webp 512w, qr-nequi-256.webp 256w" sizes="220px" width="220" height="220" alt="QR Nequi - Donaciones Nequi" style="width:100%;height:auto;border-radius:16px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff;padding:8px" loading="lazy" decoding="async">
+    <button id="qrBtn" type="button" aria-haspopup="dialog" aria-controls="qrModal" data-i18n-aria="qrOpen" aria-label="Abrir QR Nequi" style="all:unset;display:block;width:100%;cursor:pointer;border-radius:16px">
+      <img src="qr-nequi.webp" srcset="qr-nequi.webp 512w, qr-nequi-256.webp 256w" sizes="220px" width="220" height="220" alt="QR Nequi - Donaciones Nequi" style="width:100%;height:auto;border-radius:16px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff;padding:8px" loading="lazy" decoding="async">
+    </button>
     <div style="margin-top:10px;font:700 14px var(--text);color:rgba(255,255,255,.95)" data-i18n="donacionesNequi">Donaciones Nequi</div>
     <div style="font:600 12px var(--text);opacity:.75">GIOVANNI CASTILLO</div>
+  </div>
+  <div id="qrModal" class="qr-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="qr-backdrop" id="qrBackdrop"></div>
+    <div class="qr-sheet" role="document">
+      <div class="qr-handle" aria-hidden="true"></div>
+      <button id="qrClose" class="qr-close" type="button" aria-label="Cerrar" data-i18n-aria="qrClose">×</button>
+      <h2 id="qrModalTitle" data-i18n="donacionesNequi">Donaciones Nequi</h2>
+      <img src="qr-nequi.webp" alt="QR Nequi - Donaciones Nequi" width="360" height="360" style="width:100%;max-width:360px;height:auto;border-radius:12px;background:#fff" loading="lazy">
+      <div style="margin-top:10px;font:700 14px var(--text);color:var(--ink)">GIOVANNI CASTILLO</div>
+      <p style="margin:6px 0 0;font:500 13px var(--text);opacity:.7" data-i18n="qrHint">Escanea con tu app Nequi</p>
+    </div>
   </div>
   <footer class="credits"><span><span data-i18n="createdBy">Creado por</span> <b>DJ CAS</b></span><i></i><span><span data-i18n="poweredBy">Powered by</span> <b>Waro Labs</b></span></footer>
 </main></div>
@@ -232,7 +267,7 @@ body{margin:0;min-width:320px;min-height:100vh;color:#fff;font-family:var(--text
   /* Pon aquí tu enlace de donación (Ko-fi, PayPal, Mercado Pago, Buy Me a Coffee...). Vacío = muestra "link en bio". */
   var DONATE_URL = "";
   var DEFAULT_LANG = "auto";
-  var TR = {"es": {"title": "IM-PULSO", "free": "App gratis", "drop": "Cargar beat… (o arrástralo aquí)", "dropTitle": "Cargar un beat", "rBlock": "Bloque", "rFrom": "Desde", "rSpeed": "Velocidad", "rGoal": "Meta", "rOrig": "Original", "halfT": "Dividir entre 2", "dblT": "Multiplicar por 2", "candsAria": "Otras opciones de BPM", "chartAria": "Barras del tempo: cada barra es un bloque del beat", "sticker": "¿Te atreves?", "up": "Subir", "down": "Bajar", "hl": "Alto → lento", "hlTitle": "Empieza al doble del BPM y baja hasta muy lento", "pitch": "Mantener tono", "loop": "Repetir", "play": "Reproducir", "pause": "Pausar", "restart": "Reiniciar", "seekAria": "Posición del beat", "giveH": "¿Te gustó? Apóyame para seguir creando apps", "giveP": "Tu aporte se convierte en la próxima idea.", "donate": "DONAR", "note": "link en bio", "createdBy": "Creado por", "poweredBy": "Powered by", "kOrig": "BPM original", "kFrom": "Desde", "kStep": "Paso BPM", "kGoal": "Meta", "kGlide": "Suavidad", "other": "¿Es otro?", "howT": "Así funciona", "howClose": "Cerrar", "how1t": "Carga tu beat", "how1": "MP3 o WAV. La app detecta su BPM sola.", "how2t": "Elige el recorrido", "how2": "Subir (hasta el doble), Bajar (hasta la mitad) o Alto → lento.", "how3t": "Dale a Reproducir", "how3": "Cada barra es un bloque: el tempo cambia solo, paso a paso.", "demo": "Probar con un beat de ejemplo", "sample1": "IMPULSO BATTLE TOOL", "sample2": "BEAT IM-PULSO", "donacionesNequi": "Donaciones Nequi", "howTip": "¿El BPM no coincide? Toca otra opción o usa TAP.", "demoName": "beat-de-ejemplo-90bpm.wav", "helpLbl": "Ayuda: cómo funciona", "howPriv": "Tu música no se sube a ningún servidor: todo ocurre en tu dispositivo.", "useBpm": "Usar {n} BPM", "ogsDet": "(detectado)", "ogsTap": "(tap)", "ogsMan": "(manual)", "ogsAn": "(analizando…)", "ogsTapHint": "(usa TAP)", "ogsRange": "(fuera de rango)", "fRead": "Leyendo {n}…", "fFail": "No se pudo leer {n}. Prueba con MP3, WAV o M4A.", "fFail2": "No se pudo leer {n}.", "fBig": "{n} es demasiado grande (máx. 250 MB).", "fNoAC": "Este navegador no puede abrir el archivo.", "fCompat": "{n} (modo compatible)"}, "en": {"title": "IM-PULSO", "free": "Free app", "drop": "Load a beat… (or drop it here)", "dropTitle": "Load a beat", "rBlock": "Block", "rFrom": "From", "rSpeed": "Speed", "rGoal": "Goal", "rOrig": "Original", "halfT": "Divide by 2", "dblT": "Multiply by 2", "candsAria": "Other BPM options", "chartAria": "Tempo bars: each bar is one block of the beat", "sticker": "Dare you?", "up": "Speed up", "down": "Slow down", "hl": "High → slow", "hlTitle": "Starts at double the BPM and slows down to very slow", "pitch": "Keep pitch", "loop": "Loop", "play": "Play", "pause": "Pause", "restart": "Restart", "seekAria": "Beat position", "giveH": "Enjoyed it? Help me keep building apps", "giveP": "Your support becomes the next idea.", "donate": "DONATE", "note": "link in bio", "createdBy": "Made by", "poweredBy": "Powered by", "kOrig": "Original BPM", "kFrom": "From", "kStep": "BPM step", "kGoal": "Goal", "kGlide": "Smoothing", "other": "Other options:", "howT": "How it works", "howClose": "Close", "how1t": "Load your beat", "how1": "MP3 or WAV. The app detects its BPM by itself.", "how2t": "Pick the ramp", "how2": "Speed up (to double), Slow down (to half) or High → slow.", "how3t": "Press Play", "how3": "Each bar is a block: the tempo changes by itself, step by step.", "demo": "Try an example beat", "sample1": "IMPULSO BATTLE TOOL", "sample2": "BEAT IM-PULSO", "donacionesNequi": "Donaciones Nequi", "howTip": "BPM not matching? Tap another option or use TAP.", "demoName": "example-beat-90bpm.wav", "helpLbl": "Help: how it works", "howPriv": "Your music is never uploaded to a server: everything happens on your device.", "useBpm": "Use {n} BPM", "ogsDet": "(detected)", "ogsTap": "(tap)", "ogsMan": "(manual)", "ogsAn": "(analyzing…)", "ogsTapHint": "(use TAP)", "ogsRange": "(out of range)", "fRead": "Reading {n}…", "fFail": "Couldn’t read {n}. Try MP3, WAV or M4A.", "fFail2": "Couldn’t read {n}.", "fBig": "{n} is too large (max. 250 MB).", "fNoAC": "This browser can’t open the file.", "fCompat": "{n} (compatibility mode)"}};
+  var TR = {"es": {"title": "IM-PULSO", "free": "App gratis", "drop": "Cargar beat… (o arrástralo aquí)", "dropTitle": "Cargar un beat", "rBlock": "Bloque", "rFrom": "Desde", "rSpeed": "Velocidad", "rGoal": "Meta", "rOrig": "Original", "halfT": "Dividir entre 2", "dblT": "Multiplicar por 2", "candsAria": "Otras opciones de BPM", "chartAria": "Barras del tempo: cada barra es un bloque del beat", "sticker": "¿Te atreves?", "up": "Subir", "down": "Bajar", "hl": "Alto → lento", "hlTitle": "Empieza al doble del BPM y baja hasta muy lento", "pitch": "Mantener tono", "loop": "Repetir", "play": "Reproducir", "pause": "Pausar", "restart": "Reiniciar", "seekAria": "Posición del beat", "giveH": "¿Te gustó? Apóyame para seguir creando apps", "giveP": "Tu aporte se convierte en la próxima idea.", "donate": "DONAR", "note": "link en bio", "createdBy": "Creado por", "poweredBy": "Powered by", "kOrig": "BPM original", "kFrom": "Desde", "kStep": "Paso BPM", "kGoal": "Meta", "kGlide": "Suavidad", "other": "¿Es otro?", "howT": "Así funciona", "howClose": "Cerrar", "how1t": "Carga tu beat", "how1": "MP3 o WAV. La app detecta su BPM sola.", "how2t": "Elige el recorrido", "how2": "Subir (hasta el doble), Bajar (hasta la mitad) o Alto → lento.", "how3t": "Dale a Reproducir", "how3": "Cada barra es un bloque: el tempo cambia solo, paso a paso.", "demo": "Probar con un beat de ejemplo", "sample1": "IMPULSO BATTLE TOOL", "sample2": "BEAT IM-PULSO", "donacionesNequi": "Donaciones Nequi", "qrHint": "Escanea con tu app Nequi", "qrOpen": "Abrir QR Nequi", "qrClose": "Cerrar", "clearTrack": "Quitar pista", "howTip": "¿El BPM no coincide? Toca otra opción o usa TAP.", "demoName": "beat-de-ejemplo-90bpm.wav", "helpLbl": "Ayuda: cómo funciona", "howPriv": "Tu música no se sube a ningún servidor: todo ocurre en tu dispositivo.", "useBpm": "Usar {n} BPM", "ogsDet": "(detectado)", "ogsTap": "(tap)", "ogsMan": "(manual)", "ogsAn": "(analizando…)", "ogsTapHint": "(usa TAP)", "ogsRange": "(fuera de rango)", "fRead": "Leyendo {n}…", "fFail": "No se pudo leer {n}. Prueba con MP3, WAV o M4A.", "fFail2": "No se pudo leer {n}.", "fBig": "{n} es demasiado grande (máx. 250 MB).", "fNoAC": "Este navegador no puede abrir el archivo.", "fCompat": "{n} (modo compatible)"}, "en": {"title": "IM-PULSO", "free": "Free app", "drop": "Load a beat… (or drop it here)", "dropTitle": "Load a beat", "rBlock": "Block", "rFrom": "From", "rSpeed": "Speed", "rGoal": "Goal", "rOrig": "Original", "halfT": "Divide by 2", "dblT": "Multiply by 2", "candsAria": "Other BPM options", "chartAria": "Tempo bars: each bar is one block of the beat", "sticker": "Dare you?", "up": "Speed up", "down": "Slow down", "hl": "High → slow", "hlTitle": "Starts at double the BPM and slows down to very slow", "pitch": "Keep pitch", "loop": "Loop", "play": "Play", "pause": "Pause", "restart": "Restart", "seekAria": "Beat position", "giveH": "Enjoyed it? Help me keep building apps", "giveP": "Your support becomes the next idea.", "donate": "DONATE", "note": "link in bio", "createdBy": "Made by", "poweredBy": "Powered by", "kOrig": "Original BPM", "kFrom": "From", "kStep": "BPM step", "kGoal": "Goal", "kGlide": "Smoothing", "other": "Other options:", "howT": "How it works", "howClose": "Close", "how1t": "Load your beat", "how1": "MP3 or WAV. The app detects its BPM by itself.", "how2t": "Pick the ramp", "how2": "Speed up (to double), Slow down (to half) or High → slow.", "how3t": "Press Play", "how3": "Each bar is a block: the tempo changes by itself, step by step.", "demo": "Try an example beat", "sample1": "IMPULSO BATTLE TOOL", "sample2": "BEAT IM-PULSO", "donacionesNequi": "Nequi donations", "qrHint": "Scan with your Nequi app", "qrOpen": "Open Nequi QR", "qrClose": "Close", "clearTrack": "Remove track", "howTip": "BPM not matching? Tap another option or use TAP.", "demoName": "example-beat-90bpm.wav", "helpLbl": "Help: how it works", "howPriv": "Your music is never uploaded to a server: everything happens on your device.", "useBpm": "Use {n} BPM", "ogsDet": "(detected)", "ogsTap": "(tap)", "ogsMan": "(manual)", "ogsAn": "(analyzing…)", "ogsTapHint": "(use TAP)", "ogsRange": "(out of range)", "fRead": "Reading {n}…", "fFail": "Couldn’t read {n}. Try MP3, WAV or M4A.", "fFail2": "Couldn’t read {n}.", "fBig": "{n} is too large (max. 250 MB).", "fNoAC": "This browser can’t open the file.", "fCompat": "{n} (compatibility mode)"}};
   var LANG = (function(){
     var h = (location.hash || "").replace("#", "").toLowerCase();
     if (h === "en" || h === "es") return h;
@@ -734,6 +769,46 @@ body{margin:0;min-width:320px;min-height:100vh;color:#fff;font-family:var(--text
   }
   var _sb1=$("sampleBtn1"); if(_sb1) _sb1.addEventListener("click", function(){ loadSample("samples/impulso-battle-tool.wav", "IMPULSO BATTLE TOOL.wav"); });
   var _sb2=$("sampleBtn2"); if(_sb2) _sb2.addEventListener("click", function(){ loadSample("samples/beat-im-pulso.wav", "BEAT IM PULSO.wav"); });
+  /* clear pista + volver al menú */
+  function updateClear(){
+    var has = !!(curFile || (audio && audio.src));
+    var btn=$("clearTrack");
+    if(btn) btn.hidden = !has;
+  }
+  function clearTrack(){
+    try{audio.pause()}catch(e){}
+    try{if(url) URL.revokeObjectURL(url)}catch(e){}
+    url=null; curFile=null; detFor=null; triedData=false;
+    try{el.file.value=""}catch(e){}
+    try{audio.removeAttribute("src"); audio.load()}catch(e){}
+    el.cands.innerHTML=""; setOgs(""); setFname("drop","");
+    [el.play, el.restart, el.seek].forEach(function(b){b.disabled=true});
+    try{el.seek.value=0}catch(e){}
+    el.ogl.textContent="90.0"; el.blk.textContent="1/6";
+    updateClear();
+    howShow(true);
+    try{$("drop").scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}
+    update();
+  }
+  var ct=$("clearTrack"); if(ct) ct.addEventListener("click", clearTrack);
+  var _origSetFname=setFname; setFname=function(k,n){_origSetFname(k,n); updateClear();};
+  (function(){
+    var modal=$("qrModal"), btn=$("qrBtn"), closeBtn=$("qrClose"), backdrop=$("qrBackdrop");
+    if(!modal || !btn) return;
+    function openQr(){ modal.hidden=false; modal.setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; try{closeBtn.focus()}catch(e){} }
+    function closeQr(){ modal.hidden=true; modal.setAttribute("aria-hidden","true"); document.body.style.overflow=""; try{btn.focus()}catch(e){} }
+    btn.addEventListener("click", openQr);
+    if(closeBtn) closeBtn.addEventListener("click", closeQr);
+    if(backdrop) backdrop.addEventListener("click", closeQr);
+    document.addEventListener("keydown", function(e){ if(e.key==="Escape" && !modal.hidden) closeQr(); });
+    var sheet=modal.querySelector(".qr-sheet"), startY=0, curY=0, dragging=false;
+    if(sheet){
+      sheet.addEventListener("touchstart", function(e){ if(window.innerWidth>=768) return; startY=e.touches[0].clientY; dragging=true; sheet.style.transition="none"; }, {passive:true});
+      sheet.addEventListener("touchmove", function(e){ if(!dragging) return; curY=e.touches[0].clientY-startY; if(curY>0) sheet.style.transform="translateY("+curY+"px)"; }, {passive:true});
+      sheet.addEventListener("touchend", function(){ if(!dragging) return; dragging=false; sheet.style.transition=""; sheet.style.transform=""; if(curY>80) closeQr(); curY=0; });
+    }
+  })();
+
 
   function applyLang(){
     document.documentElement.lang = LANG; document.title = tr("title");
