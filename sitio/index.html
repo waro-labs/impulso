@@ -239,13 +239,6 @@ body{margin:0;min-width:320px;min-height:100vh;color:#fff;font-family:var(--text
     <div><h2 data-i18n="giveH">¿Te gustó? Apóyame para seguir creando apps</h2><p data-i18n="giveP">Tu aporte se convierte en la próxima idea.</p></div>
     <div class="cta"><a class="donar" id="donate"><span data-i18n="donate">DONAR</span> <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4 12h15M13 6l6 6-6 6"/></svg></a><em id="donateNote"></em></div>
   </section>
-  <div class="qr-nequi" style="margin:22px auto 0;max-width:220px;text-align:center">
-    <button id="qrBtn" type="button" aria-haspopup="dialog" aria-controls="qrModal" data-i18n-aria="qrOpen" aria-label="Abrir QR Nequi" style="all:unset;display:block;width:100%;cursor:pointer;border-radius:16px">
-      <img src="qr-nequi.webp" srcset="qr-nequi.webp 512w, qr-nequi-256.webp 256w" sizes="220px" width="220" height="220" alt="QR Nequi - Donaciones Nequi" style="width:100%;height:auto;border-radius:16px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff;padding:8px" loading="lazy" decoding="async">
-    </button>
-    <div style="margin-top:10px;font:700 14px var(--text);color:rgba(255,255,255,.95)" data-i18n="donacionesNequi">Donaciones Nequi</div>
-    <div style="font:600 12px var(--text);opacity:.75">GIOVANNI CASTILLO</div>
-  </div>
   <div id="qrModal" class="qr-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
     <div class="qr-backdrop" id="qrBackdrop"></div>
     <div class="qr-sheet" role="document">
@@ -794,9 +787,10 @@ body{margin:0;min-width:320px;min-height:100vh;color:#fff;font-family:var(--text
   var ct=$("clearTrack"); if(ct) ct.addEventListener("click", clearTrack);
   var _origSetFname=setFname; setFname=function(k,n){_origSetFname(k,n); updateClear();};
   (function(){
-    var modal=$("qrModal"), btn=$("qrBtn"), closeBtn=$("qrClose"), backdrop=$("qrBackdrop");
+    var modal=$("qrModal"), btn=$("donate"), closeBtn=$("qrClose"), backdrop=$("qrBackdrop");
+    var qrBtn=$("qrBtn"); if(qrBtn) qrBtn.addEventListener("click", function(){ if(modal) { modal.hidden=false; modal.setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; try{closeBtn.focus()}catch(e){} } });
     if(!modal || !btn) return;
-    function openQr(){ modal.hidden=false; modal.setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; try{closeBtn.focus()}catch(e){} }
+    function openQr(e){ if(e) e.preventDefault(); modal.hidden=false; modal.setAttribute("aria-hidden","false"); document.body.style.overflow="hidden"; try{closeBtn.focus()}catch(e){} }
     function closeQr(){ modal.hidden=true; modal.setAttribute("aria-hidden","true"); document.body.style.overflow=""; try{btn.focus()}catch(e){} }
     btn.addEventListener("click", openQr);
     if(closeBtn) closeBtn.addEventListener("click", closeQr);
